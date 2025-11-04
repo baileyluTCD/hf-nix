@@ -94,8 +94,12 @@ rec {
         compressed-tensors = callPackage ./pkgs/python-modules/compressed-tensors { };
 
         einops = python-super.einops.overrideAttrs (
-          _: prevAttrs: {
-            disabledTests = prevAttrs.disabledTests ++ [
+          _: prevAttrs:
+          let
+            existing = final.lib.optional (prevAttrs ? disabledTests) prevAttrs.disabledTests;
+          in
+          {
+            disabledTests = existing ++ [
               # Times out...
               "test_notebook_3"
             ];
